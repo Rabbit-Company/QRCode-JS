@@ -13,3 +13,10 @@ export declare function multiply(a: number, b: number): number;
  * polynomial, computed with a shift register.
  */
 export declare function encode(data: Uint8Array, eccLength: number): Uint8Array;
+/**
+ * Corrects a block of data and error correction codewords in place.
+ *
+ * @returns The number of corrected codewords, or -1 when the block has more
+ * errors than its error correction codewords can repair.
+ */
+export declare function correct(block: Uint8Array, eccLength: number): number;

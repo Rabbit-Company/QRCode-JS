@@ -44,7 +44,17 @@ export declare enum ECI {
     /** UTF-8. */
     UTF_8 = 26
 }
-/** Options accepted when creating a QR code. */
+/**
+ * Options accepted when creating a QR code.
+ *
+ * @example
+ * ```typescript
+ * import { QRCode, ErrorCorrectionLevel, type QRCodeOptions } from "@rabbit-company/qrcode";
+ *
+ * const options: QRCodeOptions = { errorCorrectionLevel: ErrorCorrectionLevel.HIGH, maxVersion: 10 };
+ * const qr = QRCode.encode("Hello", options);
+ * ```
+ */
 export interface QRCodeOptions {
     /**
      * Error correction level.
@@ -91,6 +101,15 @@ export interface QRCodeOptions {
  * exceeds that budget. Staying well under it is what keeps a code scannable in
  * practice. Prefer {@link ErrorCorrectionLevel.QUARTILE} or
  * {@link ErrorCorrectionLevel.HIGH} whenever a logo is used.
+ *
+ * @example
+ * ```typescript
+ * import { QRCode, ErrorCorrectionLevel, type LogoOptions } from "@rabbit-company/qrcode";
+ *
+ * const logo: LogoOptions = { content: '<svg viewBox="0 0 1 1"><circle cx=".5" cy=".5" r=".4"/></svg>', size: 5 };
+ * const qr = QRCode.encode("https://example.com", { errorCorrectionLevel: ErrorCorrectionLevel.HIGH });
+ * const svg = qr.toSVG({ logo });
+ * ```
  */
 export interface LogoOptions {
     /**
@@ -145,6 +164,14 @@ export interface LogoOptions {
  * specification asks for, and one or two is common in practice. A `margin` of
  * zero is still refused, since a dark band flush against the modules erases the
  * edge a decoder looks for.
+ *
+ * @example
+ * ```typescript
+ * import { QRCode, type FrameOptions } from "@rabbit-company/qrcode";
+ *
+ * const frame: FrameOptions = { title: "SCAN ME", fill: "#333333" };
+ * const svg = QRCode.encode("https://example.com").toSVG({ frame });
+ * ```
  */
 export interface FrameOptions {
     /**
@@ -207,7 +234,17 @@ export interface FrameOptions {
      */
     fontFamily?: string;
 }
-/** Options for {@link QRCode.toSVG}. */
+/**
+ * Options for {@link QRCode.toSVG} and {@link QRCode.toDataURL}.
+ *
+ * @example
+ * ```typescript
+ * import { QRCode, type SVGOptions } from "@rabbit-company/qrcode";
+ *
+ * const options: SVGOptions = { scale: 8, margin: 4, title: "Visit our site" };
+ * const svg = QRCode.encode("https://example.com").toSVG(options);
+ * ```
+ */
 export interface SVGOptions {
     /**
      * Width of the quiet zone in modules. The specification requires 4, and some
@@ -261,7 +298,17 @@ export interface SVGOptions {
      */
     frame?: FrameOptions;
 }
-/** Options for {@link QRCode.toString}. */
+/**
+ * Options for {@link QRCode.toString}.
+ *
+ * @example
+ * ```typescript
+ * import { QRCode, type TextOptions } from "@rabbit-company/qrcode";
+ *
+ * const options: TextOptions = { compact: true, inverse: true };
+ * console.log(QRCode.encode("Hello").toString(options));
+ * ```
+ */
 export interface TextOptions {
     /**
      * Quiet zone width in modules.

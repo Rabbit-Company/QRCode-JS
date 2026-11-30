@@ -146,6 +146,86 @@ function encode(data, eccLength) {
   }
   return result;
 }
+function power(exponent) {
+  return EXP[(exponent % 255 + 255) % 255];
+}
+function inverse(value) {
+  return EXP[(255 - LOG[value]) % 255];
+}
+function evaluate(coefficients, x) {
+  let result = 0;
+  for (let i = coefficients.length - 1;i >= 0; i--)
+    result = multiply(result, x) ^ coefficients[i];
+  return result;
+}
+function correct(block, eccLength) {
+  const length = block.length;
+  const syndromes = [];
+  for (let j = 0;j < eccLength; j++) {
+    let value = 0;
+    for (const codeword of block)
+      value = multiply(value, power(j)) ^ codeword;
+    syndromes.push(value);
+  }
+  if (syndromes.every((value) => value === 0))
+    return 0;
+  let locator = [1];
+  let previous = [1];
+  let errors = 0;
+  let shift = 1;
+  let lastDiscrepancy = 1;
+  for (let n = 0;n < eccLength; n++) {
+    let discrepancy = syndromes[n];
+    for (let i = 1;i <= errors; i++)
+      discrepancy ^= multiply(locator[i] ?? 0, syndromes[n - i]);
+    if (discrepancy === 0) {
+      shift++;
+      continue;
+    }
+    const factor = multiply(discrepancy, inverse(lastDiscrepancy));
+    const next = locator.slice();
+    for (let i = 0;i < previous.length; i++) {
+      const index = i + shift;
+      next[index] = (next[index] ?? 0) ^ multiply(factor, previous[i]);
+    }
+    if (2 * errors <= n) {
+      previous = locator;
+      errors = n + 1 - errors;
+      lastDiscrepancy = discrepancy;
+      shift = 1;
+    } else {
+      shift++;
+    }
+    locator = next;
+  }
+  while (locator.length > 1 && locator[locator.length - 1] === 0)
+    locator.pop();
+  if (locator.length - 1 !== errors || 2 * errors > eccLength)
+    return -1;
+  const positions = [];
+  for (let i = 0;i < length; i++) {
+    if (evaluate(locator, power(-(length - 1 - i))) === 0)
+      positions.push(i);
+  }
+  if (positions.length !== errors)
+    return -1;
+  const evaluator = new Array(eccLength).fill(0);
+  for (let i = 0;i < eccLength; i++) {
+    for (let j = 0;j <= i && j < locator.length; j++)
+      evaluator[i] = evaluator[i] ^ multiply(locator[j], syndromes[i - j]);
+  }
+  const derivative = locator.map((coefficient, index) => index % 2 === 1 ? coefficient : 0).slice(1);
+  for (const position of positions) {
+    const x = power(length - 1 - position);
+    const xInverse = inverse(x);
+    const denominator = evaluate(derivative, xInverse);
+    if (denominator === 0)
+      return -1;
+    const magnitude = multiply(x, multiply(evaluate(evaluator, xInverse), inverse(denominator)));
+    block[position] = block[position] ^ magnitude;
+  }
+  return errors;
+}
 
 // src/segment.ts
 class BitBuffer {

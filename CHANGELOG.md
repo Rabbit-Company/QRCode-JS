@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-11-28
+
+### Added
+
+- **QR code reader** at `@rabbit-company/qrcode/reader`. `readQRCode(image)` takes RGBA pixels, such as the `ImageData` of a canvas, finds a QR code anywhere in the image and returns its text, raw bytes, version, error correction level and mask, or `null`.
+  - Finds codes at any rotation, under perspective, mirrored, inverted, on transparent backgrounds, without a quiet zone and inside busy screenshots. Large images are searched at a reduced size first.
+  - Uses a local threshold and then a global one, and enlarges small images, so blurry, noisy and low contrast codes are still read.
+  - Repairs damaged codewords with Reed-Solomon error correction and damaged format and version information with BCH decoding. A code that can not be repaired gives `null`, never wrong text.
+  - Decodes numeric, alphanumeric, byte, kanji and ECI segments. Byte segments without an ECI header are read as UTF-8 when they are valid UTF-8, and as ISO-8859-1 otherwise.
+- **`correct(block, eccLength)`** in the Reed-Solomon module, which repairs a block in place.
+
 ## [1.2.0] - 2026-09-17
 
 ### Added

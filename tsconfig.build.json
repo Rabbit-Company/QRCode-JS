@@ -7,5 +7,5 @@
 		"rootDir": "src",
 		"outDir": "module"
 	},
-	"include": ["src/qrcode.ts", "src/payload.ts"]
+	"include": ["src/qrcode.ts", "src/payload.ts", "src/reader.ts"]
 }

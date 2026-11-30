@@ -1,6 +1,6 @@
 # QRCode-JS
 
-A simple and lightweight QR code generator implemented in TypeScript.
+A simple and lightweight QR code generator and reader implemented in TypeScript.
 
 This library encodes text or binary data into QR code symbols and renders them as SVG, data URLs or terminal output. It implements ISO/IEC 18004 in full: all 40 versions, all four error correction levels, all eight mask patterns, and optimal mixed-mode segmentation.
 
@@ -14,6 +14,7 @@ This library encodes text or binary data into QR code symbols and renders them a
 - SVG, SVG data URL and terminal output
 - Optional center logo and captioned frame, with checks that refuse either if it would break scanning
 - Builders for the standard payload formats: URL, Wi-Fi, TOTP, email, contacts, crypto and regional payments
+- A reader that finds and decodes QR codes in images, screenshots and photos
 - Zero dependencies
 - Fully typed with TypeScript
 - Works in the browser, Bun, Node.js and Deno
@@ -147,6 +148,22 @@ for (let y = 0; y < qr.size; y++) {
 	}
 }
 ```
+
+### 8. Read a QR code from an image
+
+```js
+import { readQRCode } from "@rabbit-company/qrcode/reader";
+
+const bitmap = await createImageBitmap(file);
+const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+const context = canvas.getContext("2d");
+context.drawImage(bitmap, 0, 0);
+
+const result = readQRCode(context.getImageData(0, 0, bitmap.width, bitmap.height));
+if (result) console.log(result.text, result.version, result.errorCorrectionLevel);
+```
+
+`readQRCode` takes RGBA pixels and returns the decoded text, the raw bytes and the symbol details, or `null` when no readable code is found. It finds codes anywhere in the image, at any rotation, tilted, mirrored, inverted, on transparent backgrounds and with damage that error correction can repair. It never guesses: a symbol that fails error correction gives `null`, not wrong text.
 
 ## Error correction
 

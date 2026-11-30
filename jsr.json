@@ -1,11 +1,28 @@
 {
 	"name": "@rabbit-company/qrcode",
-	"version": "1.2.0",
+	"version": "1.3.0",
 	"exports": {
 		".": "./src/qrcode.ts",
-		"./payload": "./src/payload.ts"
+		"./payload": "./src/payload.ts",
+		"./reader": "./src/reader.ts"
 	},
 	"publish": {
-		"include": ["LICENSE", "README.md", "src/qrcode.ts", "src/payload.ts", "src/types.ts", "src/constants.ts", "src/segment.ts", "src/reed-solomon.ts"]
+		"include": [
+			"LICENSE",
+			"README.md",
+			"src/qrcode.ts",
+			"src/payload.ts",
+			"src/types.ts",
+			"src/constants.ts",
+			"src/segment.ts",
+			"src/reed-solomon.ts",
+			"src/reader.ts",
+			"src/reader/bit-matrix.ts",
+			"src/reader/binarize.ts",
+			"src/reader/decode.ts",
+			"src/reader/detect.ts",
+			"src/reader/finder.ts",
+			"src/reader/geometry.ts"
+		]
 	}
 }

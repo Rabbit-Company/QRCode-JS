@@ -9,7 +9,7 @@ const logger = new Logger();
 
 logger.info("Start bulding module...");
 let moduleBuild = await Bun.build({
-	entrypoints: ["./src/qrcode.ts", "./src/payload.ts"],
+	entrypoints: ["./src/qrcode.ts", "./src/payload.ts", "./src/reader.ts"],
 	outdir: "./module",
 	target: "browser",
 	format: "esm",
